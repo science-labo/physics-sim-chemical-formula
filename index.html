@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>化学式マスター - 中2理科ゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .game-card {
+                padding: 20px;
+            }
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 24px;
+            }
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        /* メニュー画面 */
+        .menu-screen {
+            text-align: center;
+        }
+        
+        .mode-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .mode-btn:active {
+            transform: translateY(0);
+        }
+        
+        .mode-btn .emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .mode-btn .description {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        /* 学習モード */
+        .study-screen, .game-screen, .result-screen {
+            display: none;
+        }
+        
+        .study-screen.active, .game-screen.active, .result-screen.active, .menu-screen.active {
+            display: block;
+        }
+        
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .category-tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+        
+        .category-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .formula-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .formula-list {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 10px;
+            }
+        }
+        
+        .formula-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .formula-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .formula-card .formula {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .formula-card .name {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* ゲーム画面 */
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .question-area {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .question-formula {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .question-formula {
+                font-size: 36px;
+            }
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option-btn {
+            padding: 20px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        
+        /* フィードバック */
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        /* 結果画面 */
+        .result-screen {
+            text-align: center;
+        }
+        
+        .result-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .result-message {
+            font-size: 20px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+        
+        .result-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        
+        /* ボタン */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* プログレスバー */
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+        
+        /* モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .modal-body {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .modal-body .formula {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .close-modal {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-card">
+            <h1>🧪 化学式マスター</h1>
+            <p class="subtitle">楽しく学ぶ中2理科・化学式</p>
+            
+            <!-- メニュー画面 -->
+            <div class="menu-screen active" id="menuScreen">
+                <button class="mode-btn" onclick="startStudyMode()">
+                    <span class="emoji">📚</span>
+                    <div>学習モード</div>
+                    <div class="description">化学式と物質名を覚えよう</div>
+                </button>
+                <button class="mode-btn" onclick="startGame('choice')">
+                    <span class="emoji">🎯</span>
+                    <div>選択クイズ</div>
+                    <div class="description">4択で化学式を当てよう</div>
+                </button>
+                <button class="mode-btn" onclick="startGame('reverse')">
+                    <span class="emoji">🔄</span>
+                    <div>逆引きクイズ</div>
+                    <div class="description">化学式から物質名を当てよう</div>
+                </button>
+            </div>
+            
+            <!-- 学習モード画面 -->
+            <div class="study-screen" id="studyScreen">
+                <div class="category-tabs" id="categoryTabs"></div>
+                <div class="formula-list" id="formulaList"></div>
+                <button class="btn btn-secondary" onclick="backToMenu()">メニューに戻る</button>
+            </div>
+            
+            <!-- ゲーム画面 -->
+            <div class="game-screen" id="gameScreen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="score-board">
+                    <div class="score-item">
+                        <div class="score-label">問題</div>
+                        <div class="score-value"><span id="currentQ">1</span>/<span id="totalQ">10</span></div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">正解数</div>
+                        <div class="score-value" id="correctCount">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">連続正解</div>
+                        <div class="score-value" id="streakCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="question-area">
+                    <div class="question-text" id="questionText"></div>
+                    <div class="question-formula" id="questionFormula"></div>
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <!-- 選択肢エリア -->
+                <div class="options" id="optionsArea"></div>
+                
+                <button class="btn btn-secondary" onclick="backToMenu()">ゲームを終了</button>
+            </div>
+            
+            <!-- 結果画面 -->
+            <div class="result-screen" id="resultScreen">
+                <div class="result-emoji" id="resultEmoji"></div>
+                <div class="result-score" id="resultScore"></div>
+                <div class="result-message" id="resultMessage"></div>
+                
+                <div class="result-details">
+                    <div class="result-item">
+                        <span>正解数</span>
+                        <span id="finalCorrect"></span>
+                    </div>
+                    <div class="result-item">
+                        <span>不正解数</span>
+                        <span id="finalIncorrect"></span>
+                    </div>
+                    <div class="result-item">
+                        <span>最高連続正解</span>
+                        <span id="finalStreak"></span>
+                    </div>
+                    <div class="result-item">
+                        <span>正答率</span>
+                        <span id="finalRate"></span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="restartGame()">もう一度挑戦</button>
+                <button class="btn btn-secondary" onclick="backToMenu()">メニューに戻る</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- モーダル -->
+    <div class="modal" id="formulaModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-body" id="modalBody"></div>
+            <button class="btn btn-primary close-modal" onclick="closeModal()">閉じる</button>
+        </div>
+    </div>
+
+    <script>
+        // 化学式データベース
+        const formulaData = {
+            '単体': [
+                {formula: 'H₂', name: '水素', description: '最も軽い気体。燃えると水になる。'},
+                {formula: 'O₂', name: '酸素', description: '呼吸に必要な気体。ものを燃やす働きがある。'},
+                {formula: 'N₂', name: '窒素', description: '空気の約78%を占める気体。'},
+                {formula: 'Cl₂', name: '塩素', description: '黄緑色で刺激臭のある有毒な気体。'},
+                {formula: 'C', name: '炭素', description: '黒色の固体。ダイヤモンドや黒鉛。'},
+                {formula: 'S', name: '硫黄', description: '黄色の固体。温泉の匂いの元。'},
+                {formula: 'Fe', name: '鉄', description: '銀白色の金属。磁石につく。'},
+                {formula: 'Cu', name: '銅', description: '赤褐色の金属。電気をよく通す。'},
+                {formula: 'Zn', name: '亜鉛', description: '青白色の金属。'},
+                {formula: 'Mg', name: 'マグネシウム', description: '銀白色の金属。空気中で激しく燃える。'}
+            ],
+            '化合物（酸化物）': [
+                {formula: 'H₂O', name: '水', description: '水素と酸素の化合物。'},
+                {formula: 'CO₂', name: '二酸化炭素', description: '炭素が完全燃焼するとできる気体。'},
+                {formula: 'CO', name: '一酸化炭素', description: '炭素が不完全燃焼するとできる有毒な気体。'},
+                {formula: 'CuO', name: '酸化銅', description: '銅が酸化してできる黒色の固体。'},
+                {formula: 'Fe₂O₃', name: '酸化鉄', description: '鉄が酸化してできる赤褐色の固体（さび）。'},
+                {formula: 'MgO', name: '酸化マグネシウム', description: 'マグネシウムが燃焼してできる白色の固体。'},
+                {formula: 'SO₂', name: '二酸化硫黄', description: '硫黄が燃焼してできる刺激臭のある気体。'}
+            ],
+            '化合物（その他）': [
+                {formula: 'HCl', name: '塩化水素', description: '水に溶けると塩酸になる気体。'},
+                {formula: 'NH₃', name: 'アンモニア', description: '刺激臭のある気体。水に非常によく溶ける。'},
+                {formula: 'NaCl', name: '塩化ナトリウム', description: '食塩の主成分。'},
+                {formula: 'CaCO₃', name: '炭酸カルシウム', description: '石灰石や貝殻の主成分。'},
+                {formula: 'CH₄', name: 'メタン', description: '天然ガスの主成分。'},
+                {formula: 'C₂H₅OH', name: 'エタノール', description: 'アルコールの一種。消毒液などに使われる。'},
+                {formula: 'H₂SO₄', name: '硫酸', description: '強い酸性を示す液体。'},
+                {formula: 'NaOH', name: '水酸化ナトリウム', description: '強いアルカリ性を示す固体。'},
+                {formula: 'Ca(OH)₂', name: '水酸化カルシウム', description: '石灰水の主成分。'}
+            ]
+        };
+        
+        // ゲーム状態
+        let gameState = {
+            mode: '',
+            currentQuestion: 0,
+            totalQuestions: 10,
+            correctCount: 0,
+            incorrectCount: 0,
+            streak: 0,
+            maxStreak: 0,
+            questions: [],
+            currentAnswer: null
+        };
+        
+        // 学習モードの開始
+        function startStudyMode() {
+            showScreen('studyScreen');
+            renderCategoryTabs();
+            renderFormulaList('単体');
+        }
+        
+        // カテゴリータブの描画
+        function renderCategoryTabs() {
+            const tabsContainer = document.getElementById('categoryTabs');
+            tabsContainer.innerHTML = '';
+            
+            Object.keys(formulaData).forEach((category, index) => {
+                const tab = document.createElement('button');
+                tab.className = 'category-tab' + (index === 0 ? ' active' : '');
+                tab.textContent = category;
+                tab.onclick = () => {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderFormulaList(category);
+                };
+                tabsContainer.appendChild(tab);
+            });
+        }
+        
+        // 化学式リストの描画
+        function renderFormulaList(category) {
+            const listContainer = document.getElementById('formulaList');
+            listContainer.innerHTML = '';
+            
+            formulaData[category].forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'formula-card';
+                card.innerHTML = `
+                    <div class="formula">${item.formula}</div>
+                    <div class="name">${item.name}</div>
+                `;
+                card.onclick = () => showFormulaDetail(item);
+                listContainer.appendChild(card);
+            });
+        }
+        
+        // 化学式の詳細を表示
+        function showFormulaDetail(item) {
+            document.getElementById('modalTitle').textContent = item.name;
+            document.getElementById('modalBody').innerHTML = `
+                <p class="formula">${item.formula}</p>
+                <p>${item.description}</p>
+            `;
+            document.getElementById('formulaModal').classList.add('show');
+        }
+        
+        // モーダルを閉じる
+        function closeModal() {
+            document.getElementById('formulaModal').classList.remove('show');
+        }
+        
+        // ゲーム開始
+        function startGame(mode) {
+            gameState = {
+                mode: mode,
+                currentQuestion: 0,
+                totalQuestions: 10,
+                correctCount: 0,
+                incorrectCount: 0,
+                streak: 0,
+                maxStreak: 0,
+                questions: generateQuestions(mode),
+                currentAnswer: null
+            };
+            
+            showScreen('gameScreen');
+            setupGameUI(mode);
+            showQuestion();
+        }
+        
+        // 問題を生成
+        function generateQuestions(mode) {
+            const allFormulas = [];
+            Object.values(formulaData).forEach(category => {
+                allFormulas.push(...category);
+            });
+            
+            // ランダムに10問選択
+            const shuffled = allFormulas.sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, 10);
+        }
+        
+        // ゲームUIのセットアップ
+        function setupGameUI(mode) {
+            document.getElementById('totalQ').textContent = gameState.totalQuestions;
+        }
+        
+        // 問題を表示
+        function showQuestion() {
+            const question = gameState.questions[gameState.currentQuestion];
+            gameState.currentAnswer = question;
+            
+            document.getElementById('currentQ').textContent = gameState.currentQuestion + 1;
+            document.getElementById('correctCount').textContent = gameState.correctCount;
+            document.getElementById('streakCount').textContent = gameState.streak;
+            
+            const progress = ((gameState.currentQuestion) / gameState.totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            document.getElementById('feedback').classList.remove('show');
+            
+            if (gameState.mode === 'choice') {
+                document.getElementById('questionText').textContent = 'この物質の化学式は？';
+                document.getElementById('questionFormula').textContent = question.name;
+                renderChoiceOptions(question);
+            } else if (gameState.mode === 'reverse') {
+                document.getElementById('questionText').textContent = 'この化学式の物質名は？';
+                document.getElementById('questionFormula').textContent = question.formula;
+                renderReverseOptions(question);
+            }
+        }
+        
+        // 選択肢を描画（化学式）
+        function renderChoiceOptions(correct) {
+            const options = generateOptions(correct, 'formula');
+            const optionsArea = document.getElementById('optionsArea');
+            optionsArea.innerHTML = '';
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option.formula;
+                btn.onclick = () => checkAnswer(option.formula === correct.formula, btn);
+                optionsArea.appendChild(btn);
+            });
+        }
+        
+        // 選択肢を描画（物質名）
+        function renderReverseOptions(correct) {
+            const options = generateOptions(correct, 'name');
+            const optionsArea = document.getElementById('optionsArea');
+            optionsArea.innerHTML = '';
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option.name;
+                btn.onclick = () => checkAnswer(option.name === correct.name, btn);
+                optionsArea.appendChild(btn);
+            });
+        }
+        
+        // ダミー選択肢を生成
+        function generateOptions(correct, type) {
+            const allFormulas = [];
+            Object.values(formulaData).forEach(category => {
+                allFormulas.push(...category);
+            });
+            
+            const options = [correct];
+            const filtered = allFormulas.filter(f => f !== correct);
+            
+            while (options.length < 4) {
+                const random = filtered[Math.floor(Math.random() * filtered.length)];
+                if (!options.includes(random)) {
+                    options.push(random);
+                }
+            }
+            
+            return options.sort(() => Math.random() - 0.5);
+        }
+        
+        // 回答チェック
+        function checkAnswer(isCorrect, button) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (isCorrect) {
+                button.classList.add('correct');
+                gameState.correctCount++;
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) {
+                    gameState.maxStreak = gameState.streak;
+                }
+                showFeedback(true, '正解！ 🎉');
+            } else {
+                button.classList.add('incorrect');
+                gameState.incorrectCount++;
+                gameState.streak = 0;
+                showFeedback(false, `不正解... 正解は「${gameState.currentAnswer.formula || gameState.currentAnswer.name}」です`);
+            }
+            
+            setTimeout(() => {
+                gameState.currentQuestion++;
+                if (gameState.currentQuestion < gameState.totalQuestions) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 2000);
+        }
+        
+        // フィードバック表示
+        function showFeedback(isCorrect, message) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'incorrect');
+            
+            document.getElementById('correctCount').textContent = gameState.correctCount;
+            document.getElementById('streakCount').textContent = gameState.streak;
+        }
+        
+        // 結果表示
+        function showResult() {
+            showScreen('resultScreen');
+            
+            const rate = Math.round((gameState.correctCount / gameState.totalQuestions) * 100);
+            
+            let emoji, message;
+            if (rate === 100) {
+                emoji = '🏆';
+                message = 'パーフェクト！完璧です！';
+            } else if (rate >= 80) {
+                emoji = '🎉';
+                message = '素晴らしい！よくできました！';
+            } else if (rate >= 60) {
+                emoji = '😊';
+                message = 'いい調子です！';
+            } else if (rate >= 40) {
+                emoji = '💪';
+                message = 'もう少し頑張りましょう！';
+            } else {
+                emoji = '📚';
+                message = '復習してもう一度挑戦！';
+            }
+            
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultScore').textContent = rate + '点';
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('finalCorrect').textContent = gameState.correctCount + ' 問';
+            document.getElementById('finalIncorrect').textContent = gameState.incorrectCount + ' 問';
+            document.getElementById('finalStreak').textContent = gameState.maxStreak + ' 連続';
+            document.getElementById('finalRate').textContent = rate + ' %';
+        }
+        
+        // ゲーム再開
+        function restartGame() {
+            startGame(gameState.mode);
+        }
+        
+        // 画面切り替え
+        function showScreen(screenId) {
+            document.querySelectorAll('.menu-screen, .study-screen, .game-screen, .result-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+        
+        // メニューに戻る
+        function backToMenu() {
+            showScreen('menuScreen');
+        }
+        
+
+    </script>
+</body>
+</html>
